@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Manage Complaints{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2>Complaints</h2>
+  {% for c in page_obj %}
+    <div class="card-modern p-3 mb-3">
+      <div class="d-flex justify-content-between"><strong>{{ c.subject }}</strong><span class="badge {% if c.status == 'resolved' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ c.get_status_display }}</span></div>
+      <div class="small text-muted">From {{ c.user.username }} on {{ c.created_at|date:"d M Y H:i" }}</div>
+      <p class="my-2">{{ c.message|linebreaksbr }}</p>
+      <form method="post" action="{% url 'admin_respond_complaint' c.pk %}" class="row g-2">{% csrf_token %}
+        <div class="col-md-7"><input name="admin_response" class="form-control" placeholder="Response" value="{{ c.admin_response }}"></div>
+        <div class="col-md-3"><select name="status" class="form-select"><option value="open" {% if c.status == 'open' %}selected{% endif %}>Open</option><option value="resolved" {% if c.status == 'resolved' %}selected{% endif %}>Resolved</option></select></div>
+        <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Save</button></div>
+      </form>
+    </div>
+  {% empty %}<div class="card-modern p-5 text-center text-muted">No complaints.</div>{% endfor %}
+  {% include 'includes/pagination.html' with querystring='' %}
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Ownership Verification{% endblock %}
+{% block content %}
+<div class="container py-5"><div class="row justify-content-center"><div class="col-lg-8">
+  <div class="form-card">
+    <h2>Ownership Verification Request</h2>
+    <p class="mb-1">Your lost item: <strong>{{ match.lost_item.item_name }}</strong></p>
+    <p>Possible match: <strong>{{ match.found_item.item_name }}</strong> <span class="badge match-{{ match.match_level }}">{{ match.get_match_level_display }} {{ match.overall_score|floatformat:0 }}%</span></p>
+    <div class="disclaimer mb-4">{{ disclaimer }}</div>
+    {% if existing %}
+      <div class="alert alert-info">You already submitted a request for this match. Current status: <strong>{{ existing.get_status_display }}</strong>.</div>
+      <a href="{% url 'verification_list' %}" class="btn btn-primary">View my requests</a>
+    {% else %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}{% include 'includes/form_field.html' %}{% endfor %}
+        <p class="small text-muted"><i class="bi bi-lock"></i> Your answers are private. Only the finder and administrators can read them. Describe details only the real owner would know (contents, scratches, serial number, lock-screen, etc.).</p>
+        <button class="btn btn-accent btn-lg" type="submit">Submit verification request</button>
+        <a href="{% url 'match_results' match.lost_item.pk %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+      </form>
+    {% endif %}
+  </div>
+</div></div></div>
+{% endblock %}

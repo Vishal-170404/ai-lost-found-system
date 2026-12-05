@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Verification Requests{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2>Verification Requests</h2>
+
+  <h4 class="mt-4">Requests for items I found</h4>
+  <p class="text-muted small">You see the private answers below because you are the finder. Do not share them. Approval is your decision, not the AI's.</p>
+  {% for req in received %}
+    <div class="card-modern p-3 mb-3">
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <div><strong>{{ req.match.found_item.item_name }}</strong> claimed by <strong>{{ req.requester.username }}</strong>
+          <span class="badge match-{{ req.match.match_level }}">{{ req.match.overall_score|floatformat:0 }}% AI similarity</span></div>
+        <span class="badge {% if req.status == 'approved' %}bg-success{% elif req.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ req.get_status_display }}</span>
+      </div>
+      <p class="small text-muted mb-1">Claimed lost item: {{ req.match.lost_item.item_name }} &middot; {{ req.created_at|date:"d M Y H:i" }}</p>
+      <div class="p-2 bg-light rounded"><strong>Private answers:</strong><br>{{ req.private_answers|linebreaksbr }}</div>
+      {% if req.status == 'pending' %}
+      <form method="post" action="{% url 'review_verification' req.pk %}" class="row g-2 mt-2">
+        {% csrf_token %}
+        <div class="col-md-6"><input type="text" name="note" class="form-control" maxlength="255" placeholder="Optional note to the requester"></div>
+        <div class="col-md-6 d-flex gap-2">
+          <button name="action" value="approved" class="btn btn-success" type="submit">Approve</button>
+          <button name="action" value="rejected" class="btn btn-outline-danger" type="submit">Reject</button>
+        </div>
+      </form>
+      {% elif req.reviewer_note %}<p class="small mt-2 mb-0">Note: {{ req.reviewer_note }}</p>{% endif %}
+    </div>
+  {% empty %}<p class="text-muted">No one has requested verification for your found items.</p>{% endfor %}
+
+  <h4 class="mt-5">My verification requests</h4>
+  <div class="table-responsive">
+    <table class="table table-modern align-middle">
+      <thead><tr><th>Lost item</th><th>Found item</th><th>AI similarity</th><th>Status</th><th>Note</th><th>Submitted</th></tr></thead>
+      <tbody>
+      {% for req in submitted %}
+        <tr><td>{{ req.match.lost_item.item_name }}</td><td>{{ req.match.found_item.item_name }}</td>
+          <td>{{ req.match.overall_score|floatformat:0 }}%</td>
+          <td><span class="badge {% if req.status == 'approved' %}bg-success{% elif req.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ req.get_status_display }}</span></td>
+          <td>{{ req.reviewer_note|default:"-" }}</td><td>{{ req.created_at|date:"d M Y" }}</td></tr>
+      {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">You have not submitted any requests.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'includes/pagination.html' with page_obj=submitted querystring='' %}
+</div>
+{% endblock %}

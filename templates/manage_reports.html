@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Manage Reports{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0">Manage Reports</h2>
+    <div class="btn-group">
+      <a class="btn btn-sm {% if kind == 'lost' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?type=lost">Lost</a>
+      <a class="btn btn-sm {% if kind == 'found' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?type=found">Found</a>
+    </div>
+  </div>
+  <form method="get" class="card-modern p-3 mb-3"><input type="hidden" name="type" value="{{ kind }}">
+    <div class="row g-2">
+      <div class="col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Keyword"></div>
+      <div class="col-md-3"><select name="category" class="form-select"><option value="">All categories</option>
+        {% for value, label in category_choices %}<option value="{{ value }}" {% if value == selected_category %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div class="col-md-3"><select name="review" class="form-select"><option value="">Any review status</option>
+        {% for value, label in review_choices %}<option value="{{ value }}" {% if value == review %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Filter</button></div>
+    </div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-modern align-middle">
+      <thead><tr><th>Item</th><th>Reporter</th><th>Category</th><th>Status</th><th>Review</th><th>Created</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for item in page_obj %}
+        <tr><td><a href="{% url 'item_detail' kind item.pk %}">{{ item.item_name }}</a></td><td>{{ item.user.username }}</td><td>{{ item.get_category_display }}</td>
+          <td>{{ item.get_status_display }}</td>
+          <td><span class="badge {% if item.review_status == 'approved' %}bg-success{% elif item.review_status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ item.get_review_status_display }}</span></td>
+          <td>{{ item.created_at|date:"d M Y" }}</td>
+          <td><div class="d-flex flex-wrap gap-1">
+            <form method="post" action="{% url 'admin_review_report' kind item.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button name="decision" value="approved" class="btn btn-sm btn-success" type="submit">Approve</button>
+              <button name="decision" value="rejected" class="btn btn-sm btn-outline-danger" type="submit">Reject</button></form>
+            <form method="post" action="{% url 'delete_item' kind item.pk %}" onsubmit="return confirm('Delete this report?');">{% csrf_token %}<input type="hidden" name="from" value="admin">
+              <button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+          </div></td></tr>
+      {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">No reports found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'includes/pagination.html' %}
+</div>
+{% endblock %}

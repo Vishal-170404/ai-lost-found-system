@@ -1,0 +1,60 @@
+<nav class="navbar navbar-expand-lg site-nav sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'home' %}"><i class="bi bi-search-heart"></i> AI Lost &amp; Found</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'item_list' 'lost' %}">Lost Items</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'item_list' 'found' %}">Found Items</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'search' %}">Search</a></li>
+        {% if user.is_authenticated and not user.is_staff %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'report_lost' %}">Report Lost</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'report_found' %}">Report Found</a></li>
+        {% endif %}
+      </ul>
+      <ul class="navbar-nav align-items-lg-center">
+        {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'notifications' %}"><i class="bi bi-bell"></i>
+              {% if unread_notification_count %}<span class="badge badge-notify rounded-pill">{{ unread_notification_count }}</span>{% endif %}
+            </a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              {% if user.profile.profile_image %}<img class="nav-avatar" src="{{ user.profile.profile_image.url }}" alt="Profile photo">{% else %}<i class="bi bi-person-circle"></i>{% endif %}
+              {{ user.get_full_name|default:user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              {% if user.is_staff %}
+                <li><a class="dropdown-item" href="{% url 'admin_dashboard' %}"><i class="bi bi-speedometer2"></i> Admin Dashboard</a></li>
+                <li><a class="dropdown-item" href="{% url 'admin_manage_users' %}"><i class="bi bi-people"></i> Manage Users</a></li>
+                <li><a class="dropdown-item" href="{% url 'admin_manage_reports' %}"><i class="bi bi-flag"></i> Manage Reports</a></li>
+                <li><a class="dropdown-item" href="{% url 'admin_manage_verifications' %}"><i class="bi bi-shield-check"></i> Verifications</a></li>
+                <li><a class="dropdown-item" href="{% url 'admin_manage_complaints' %}"><i class="bi bi-chat-left-text"></i> Complaints</a></li>
+              {% else %}
+                <li><a class="dropdown-item" href="{% url 'dashboard' %}"><i class="bi bi-grid"></i> Dashboard</a></li>
+                <li><a class="dropdown-item" href="{% url 'my_reports' %}"><i class="bi bi-folder2-open"></i> My Reports</a></li>
+                <li><a class="dropdown-item" href="{% url 'verification_list' %}"><i class="bi bi-shield-check"></i> Verifications</a></li>
+                <li><a class="dropdown-item" href="{% url 'complaint' %}"><i class="bi bi-chat-left-text"></i> Complaints</a></li>
+              {% endif %}
+              <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person"></i> My Profile</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+                  <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
+          <li class="nav-item ms-lg-2"><a class="btn btn-accent btn-sm" href="{% url 'signup' %}">Sign Up</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Manage Verification Requests{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0">Verification Requests</h2>
+    <div class="btn-group">
+      <a class="btn btn-sm btn-outline-primary" href="?">All</a>
+      <a class="btn btn-sm btn-outline-primary" href="?status=pending">Pending</a>
+      <a class="btn btn-sm btn-outline-primary" href="?status=approved">Approved</a>
+      <a class="btn btn-sm btn-outline-primary" href="?status=rejected">Rejected</a>
+    </div>
+  </div>
+  {% for req in page_obj %}
+    <div class="card-modern p-3 mb-3">
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <div><strong>#{{ req.pk }}</strong> {{ req.requester.username }} claims <strong>{{ req.match.lost_item.item_name }}</strong>
+          &rarr; found item <strong>{{ req.match.found_item.item_name }}</strong>
+          <span class="badge match-{{ req.match.match_level }}">{{ req.match.overall_score|floatformat:0 }}%</span></div>
+        <span class="badge {% if req.status == 'approved' %}bg-success{% elif req.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ req.get_status_display }}</span>
+      </div>
+      <div class="p-2 bg-light rounded my-2"><strong>Private answers:</strong><br>{{ req.private_answers|linebreaksbr }}</div>
+      <form method="post" action="{% url 'review_verification' req.pk %}" class="row g-2">{% csrf_token %}<input type="hidden" name="from" value="admin">
+        <div class="col-md-6"><input name="note" class="form-control" maxlength="255" placeholder="Note" value="{{ req.reviewer_note }}"></div>
+        <div class="col-md-6 d-flex gap-2">
+          <button name="action" value="approved" class="btn btn-success" type="submit">Approve</button>
+          <button name="action" value="rejected" class="btn btn-outline-danger" type="submit">Reject</button>
+        </div>
+      </form>
+      {% if req.reviewer %}<div class="small text-muted mt-1">Last reviewed by {{ req.reviewer.username }} on {{ req.reviewed_at|date:"d M Y H:i" }}</div>{% endif %}
+    </div>
+  {% empty %}<div class="card-modern p-5 text-center text-muted">No verification requests.</div>{% endfor %}
+  {% include 'includes/pagination.html' %}
+</div>
+{% endblock %}

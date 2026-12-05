@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}About - AI Lost and Found{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h1>About the Project</h1>
+  <p class="lead text-muted">A postgraduate full-stack project built with Django and MySQL.</p>
+  <div class="row g-4 mt-1">
+    <div class="col-lg-7">
+      <div class="card-modern p-4">
+        <h4>How the AI matching works</h4>
+        <p>When a report is saved, the system compares it with the opposite kind of report:</p>
+        <ul>
+          <li><strong>Text:</strong> TF-IDF vectors and cosine similarity over name, description and location, combined with category, colour and brand comparisons.</li>
+          <li><strong>Image:</strong> OpenCV colour-histogram, hash and ORB-keypoint comparison of the uploaded photographs.</li>
+          <li><strong>Overall:</strong> 60% text and 40% image (text only when a photo is missing).</li>
+        </ul>
+        <div class="disclaimer">Similarity is not proof of ownership. Nothing is ever approved automatically; a person reviews every verification request.</div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card-modern p-4">
+        <h4>Match levels</h4>
+        <p><span class="badge match-high">High</span> 85 to 100%</p>
+        <p><span class="badge match-medium">Medium</span> 60 to 84%</p>
+        <p class="mb-0"><span class="badge match-low">Low</span> below 60%</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

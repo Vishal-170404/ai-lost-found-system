@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Complaints{% endblock %}
+{% block content %}
+<div class="container py-4"><div class="row g-4">
+  <div class="col-lg-5"><div class="form-card">
+    <h3>Send a complaint</h3>
+    <p class="text-muted small">Report a suspicious report, a problem with a user or an issue with the system.</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% for field in form %}{% include 'includes/form_field.html' %}{% endfor %}
+      <button class="btn btn-purple" type="submit">Submit complaint</button>
+    </form>
+  </div></div>
+  <div class="col-lg-7">
+    <h3>My complaints</h3>
+    {% for c in complaints %}
+      <div class="card-modern p-3 mb-2">
+        <div class="d-flex justify-content-between"><strong>{{ c.subject }}</strong><span class="badge {% if c.status == 'resolved' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ c.get_status_display }}</span></div>
+        <p class="mb-1 small">{{ c.message|linebreaksbr }}</p>
+        {% if c.admin_response %}<div class="p-2 bg-light rounded small"><strong>Admin response:</strong> {{ c.admin_response }}</div>{% endif %}
+        <div class="text-muted small">{{ c.created_at|date:"d M Y" }}</div>
+      </div>
+    {% empty %}<p class="text-muted">No complaints submitted.</p>{% endfor %}
+  </div>
+</div></div>
+{% endblock %}

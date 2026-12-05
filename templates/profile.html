@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="container py-5"><div class="row justify-content-center"><div class="col-lg-8">
+  <div class="form-card">
+    <div class="d-flex align-items-center gap-3 mb-4">
+      {% if profile_obj.profile_image %}<img class="avatar-lg" src="{{ profile_obj.profile_image.url }}" alt="Profile photo">
+      {% else %}<span class="avatar-lg avatar-placeholder"><i class="bi bi-person"></i></span>{% endif %}
+      <div><h2 class="mb-0">{{ user.get_full_name|default:user.username }}</h2><p class="text-muted mb-0">@{{ user.username }} &middot; joined {{ user.date_joined|date:"d M Y" }}</p></div>
+    </div>
+    <form method="post" enctype="multipart/form-data" data-validate="profile" novalidate>
+      {% csrf_token %}
+      {% for field in user_form %}{% include 'includes/form_field.html' %}{% endfor %}
+      {% for field in profile_form %}{% include 'includes/form_field.html' %}{% endfor %}
+      <button class="btn btn-primary btn-lg" type="submit">Save profile</button>
+    </form>
+  </div>
+</div></div></div>
+{% endblock %}

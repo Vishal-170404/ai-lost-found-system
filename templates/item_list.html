@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2 class="mb-0">{{ heading }}{% if not is_search %} <small class="text-muted fs-6">({{ kind }})</small>{% endif %}</h2>
+    {% if is_mine %}
+      <div class="btn-group">
+        <a class="btn btn-sm {% if kind == 'lost' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'my_reports' %}?type=lost">My lost</a>
+        <a class="btn btn-sm {% if kind == 'found' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'my_reports' %}?type=found">My found</a>
+      </div>
+    {% elif not is_search %}
+      <div class="btn-group">
+        <a class="btn btn-sm {% if kind == 'lost' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'item_list' 'lost' %}">Lost</a>
+        <a class="btn btn-sm {% if kind == 'found' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'item_list' 'found' %}">Found</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <form method="get" class="card-modern p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      {% if is_mine %}<input type="hidden" name="type" value="{{ kind }}">{% endif %}
+      <div class="col-md-4"><label class="form-label small mb-1" for="q">Keyword</label>
+        <input type="text" id="q" name="q" value="{{ q }}" class="form-control" placeholder="Name, brand, colour, description"></div>
+      {% if is_search %}
+      <div class="col-md-2"><label class="form-label small mb-1" for="kind">Type</label>
+        <select id="kind" name="kind" class="form-select">
+          <option value="all" {% if kind == 'all' %}selected{% endif %}>All</option>
+          <option value="lost" {% if kind == 'lost' %}selected{% endif %}>Lost</option>
+          <option value="found" {% if kind == 'found' %}selected{% endif %}>Found</option>
+        </select></div>
+      {% endif %}
+      <div class="col-md-3"><label class="form-label small mb-1" for="category">Category</label>
+        <select id="category" name="category" class="form-select"><option value="">All categories</option>
+          {% for value, label in category_choices %}<option value="{{ value }}" {% if value == selected_category %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-2"><label class="form-label small mb-1" for="status">Status</label>
+        <select id="status" name="status" class="form-select"><option value="">Any</option>
+          {% for value, label in status_choices %}<option value="{{ value }}" {% if value == selected_status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-1 d-grid"><button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button></div>
+    </div>
+  </form>
+
+  <p class="text-muted small">{{ total }} record{{ total|pluralize }} found. Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.</p>
+  <div class="row g-4">
+    {% for item in page_obj %}
+      <div class="col-sm-6 col-lg-4">{% include 'includes/item_card.html' %}</div>
+    {% empty %}
+      <div class="col-12"><div class="card-modern p-5 text-center text-muted">No items match your search.</div></div>
+    {% endfor %}
+  </div>
+  {% include 'includes/pagination.html' %}
+</div>
+{% endblock %}

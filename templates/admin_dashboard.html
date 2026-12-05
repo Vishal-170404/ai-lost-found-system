@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2>Administrator Dashboard</h2>
+  <p class="text-muted">Overview of the whole system.</p>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="stat-card bg-blue"><small>Users</small><h3>{{ user_total }}</h3></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card bg-orange"><small>Lost reports</small><h3>{{ lost_total }}</h3></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card bg-green"><small>Found reports</small><h3>{{ found_total }}</h3></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card bg-purple"><small>AI matches stored</small><h3>{{ match_total }}</h3></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card bg-blue"><small>Reports pending review</small><h3>{{ pending_reports }}</h3></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card bg-orange"><small>Pending verifications</small><h3>{{ pending_verifications }}</h3></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card bg-green"><small>Approved verifications</small><h3>{{ approved_verifications }}</h3></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card bg-purple"><small>Open complaints</small><h3>{{ open_complaints }}</h3></div></div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-primary" href="{% url 'admin_manage_users' %}">Manage users</a>
+    <a class="btn btn-primary" href="{% url 'admin_manage_reports' %}">Manage reports</a>
+    <a class="btn btn-primary" href="{% url 'admin_manage_verifications' %}">Verification requests</a>
+    <a class="btn btn-primary" href="{% url 'admin_manage_complaints' %}">Complaints</a>
+    <a class="btn btn-outline-secondary" href="/admin/">Django admin site</a>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-4"><div class="card-modern p-3"><h5>Recent lost reports</h5>
+      {% for item in recent_lost %}<div class="border-bottom py-1"><a href="{% url 'item_detail' 'lost' item.pk %}">{{ item.item_name }}</a> <span class="small text-muted">by {{ item.user.username }}</span></div>{% empty %}<p class="text-muted mb-0">None.</p>{% endfor %}</div></div>
+    <div class="col-lg-4"><div class="card-modern p-3"><h5>Recent found reports</h5>
+      {% for item in recent_found %}<div class="border-bottom py-1"><a href="{% url 'item_detail' 'found' item.pk %}">{{ item.item_name }}</a> <span class="small text-muted">by {{ item.user.username }}</span></div>{% empty %}<p class="text-muted mb-0">None.</p>{% endfor %}</div></div>
+    <div class="col-lg-4"><div class="card-modern p-3"><h5>Recent verification requests</h5>
+      {% for r in recent_requests %}<div class="border-bottom py-1">{{ r.requester.username }} &rarr; {{ r.match.found_item.item_name }} <span class="badge text-bg-light border">{{ r.get_status_display }}</span></div>{% empty %}<p class="text-muted mb-0">None.</p>{% endfor %}</div></div>
+    <div class="col-12"><div class="card-modern p-3"><h5>Lost reports by category</h5>
+      {% for row in category_stats %}<span class="badge bg-secondary me-1">{{ row.category|title }}: {{ row.total }}</span>{% empty %}<span class="text-muted">No data.</span>{% endfor %}</div></div>
+  </div>
+</div>
+{% endblock %}
